@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMS ADVANCED KNOWLEDGE ASSESSMENT</title>
+  
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-dark: #0f2438;
+      --accent: #0d6e4f;
+      --danger: #b33a3a;
+      --bg: #f0f3f7;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --muted: #5a6a7a;
+      --border: #d0d8e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 0 0 16px 16px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 16px rgba(15,36,56,0.3);
+    }
+    header h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: 0.3px; }
+    header p { margin-top: 6px; opacity: 0.9; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      display: inline-block;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-success:hover { background: #0a5a40; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn-outline:hover { background: #e6ecf2; }
+    .hidden { display: none !important; }
+    .timer-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .timer-bar .info { font-size: 0.9rem; color: var(--muted); }
+    .timer {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer.warning { color: #d68910; }
+    .timer.danger { color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+    .progress-wrap {
+      height: 6px;
+      background: #e4eaf0;
+      border-radius: 3px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s;
+    }
+    .question-card {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .question-card:last-child { border-bottom: none; }
+    .q-num {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; }
+    .options label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-weight: 400;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .options label:hover { border-color: #8fa4bc; background: #f7f9fc; }
+    .options input { margin-top: 3px; accent-color: var(--primary); }
+    .options label.selected { border-color: var(--primary); background: #e8eef5; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .result-header {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .result-header.pass { background: #e6f5ee; border: 1px solid #9ad4b5; }
+    .result-header.fail { background: #fceeed; border: 1px solid #efc2c0; }
+    .score-big { font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+    .score-label { font-size: 1rem; color: var(--muted); margin-top: 4px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .meta-item {
+      background: #f7f9fc;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .meta-item .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .meta-item .value { font-weight: 600; margin-top: 2px; }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 28px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary-dark);
+    }
+    .topic-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .topic-table th, .topic-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .topic-table th { background: #e8eef5; font-weight: 600; }
+    .review-item {
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .review-item.correct { background: #eef8f3; border-color: #a8d9c0; }
+    .review-item.incorrect { background: #fdf1f0; border-color: #ecc4c2; }
+    .review-item .q-label { font-weight: 600; margin-bottom: 6px; }
+    .review-item .ans { font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+    .badge-ok { background: #d4edda; color: #155724; }
+    .badge-no { background: #f8d7da; color: #721c24; }
+    .instructions { background: #e8eef5; border-left: 4px solid var(--primary); padding: 16px 18px; border-radius: 0 8px 8px 0; margin-bottom: 22px; font-size: 0.92rem; }
+    .instructions ul { margin: 8px 0 0 18px; }
+    .instructions li { margin-bottom: 4px; }
+    footer { text-align: center; margin-top: 36px; font-size: 0.82rem; color: var(--muted); }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; border: none; }
+      header { background: #1a3a5c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 560px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="start-screen">
+    <header>
+      <h1>IMS ADVANCED KNOWLEDGE ASSESSMENT</h1>
+      <p>Integrated Management System – Pre-Training Test (Advanced)</p>
+    </header>
+    <div class="container">
+      <div class="card">
+        <div class="instructions">
+          <strong>Examination Guidelines</strong>
+          <ul>
+            <li>20 multiple-choice questions · 20 marks · 30 minutes</li>
+            <li>Coverage: ISO 9001 / 14001 / 45001 technical requirements, clause interpretation, Harmonized Structure, risk &amp; opportunity evaluation, environmental aspects &amp; impacts, HIRA, hierarchy of controls, worker consultation, operational control, compliance evaluation, internal auditing, nonconformity &amp; corrective action, certification, practical IMS scenarios</li>
+            <li>Four technically plausible options · one correct answer</li>
+            <li>Timer starts when you begin · auto-submit on time expiry</li>
+            <li>Instant results with question-wise &amp; topic-wise analysis · downloadable PDF</li>
+          </ul>
+        </div>
+        <div class="form-group">
+          <label for="participant-name">Full Name <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="participant-name" placeholder="Enter your full name" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="participant-org">Organization <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="participant-org" placeholder="Enter your organization name" autocomplete="organization" />
+        </div>
+        <button class="btn btn-primary" id="start-btn" onclick="startExam()">Start Examination</button>
+      </div>
+      <footer>IMS Advanced Knowledge Assessment · Independent examination application</footer>
+    </div>
+  </div>
+
+  <div id="exam-screen" class="hidden">
+    <div class="timer-bar no-print">
+      <div class="info">Question <span id="q-progress">1</span> of 20</div>
+      <div class="timer" id="timer-display">30:00</div>
+    </div>
+    <div class="progress-wrap no-print"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="container">
+      <div class="card" style="margin-top:20px">
+        <div id="questions-container"></div>
+        <div class="actions no-print">
+          <button class="btn btn-success" onclick="submitExam(false)">Submit Examination</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <header>
+      <h1>IMS ADVANCED KNOWLEDGE ASSESSMENT</h1>
+      <p>Examination Result</p>
+    </header>
+    <div class="container">
+      <div class="card" id="result-content"></div>
+      <div class="actions no-print" style="margin-top:20px; justify-content:center">
+        <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+      <p class="no-print" style="text-align:center;margin-top:12px;font-size:0.88rem;color:var(--muted)">
+        Use your browser’s Print dialog → choose “Save as PDF” or “Microsoft Print to PDF”
+      </p>
+      <footer class="no-print">IMS Advanced Knowledge Assessment · Independent examination application</footer>
+    </div>
+  </div>
+
+  <script>
+    // ========== PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE ==========
+    const RESULT_ENDPOINT = "https://script.google.com/macros/s/AKfycbx4LTbALzOMv0MI_BT8RNF1zfectouT2o8PxS4Ab7ZevjMwyrQQHtJIEXteW6JX6ZlM/exec";
+    // ==================================================================
+    const TOTAL_TIME = 30 * 60;
+    const QUESTIONS = [
+      {
+        id: 1,
+        topic: "Harmonized Structure",
+        q: "Under the Harmonized Structure, which clause requires the organization to determine external and internal issues relevant to its purpose and strategic direction?",
+        options: [
+          "Clause 4 – Context of the organization",
+          "Clause 5 – Leadership",
+          "Clause 6 – Planning",
+          "Clause 9 – Performance evaluation"
+        ],
+        correct: 0
+      },
+      {
+        id: 2,
+        topic: "Risk and opportunity",
+        q: "When evaluating risks and opportunities related to the management system, an organization should primarily consider:",
+        options: [
+          "Only risks that have already caused nonconformities",
+          "Issues that can affect the ability to achieve intended results, including beneficial opportunities",
+          "Financial risks only",
+          "Risks identified by external auditors exclusively"
+        ],
+        correct: 1
+      },
+      {
+        id: 3,
+        topic: "Environmental aspects",
+        q: "In ISO 14001, a significant environmental aspect is one that:",
+        options: [
+          "Has or can have a significant environmental impact",
+          "Is mentioned in legislation only",
+          "Costs more than a defined threshold to control",
+          "Is visible to customers"
+        ],
+        correct: 0
+      },
+      {
+        id: 4,
+        topic: "HIRA",
+        q: "In the context of ISO 45001, HIRA (Hazard Identification and Risk Assessment) is primarily used to:",
+        options: [
+          "Determine product quality characteristics",
+          "Identify hazards, assess OH&S risks and opportunities, and determine necessary controls",
+          "Calculate environmental impact scores",
+          "Prepare financial budgets for safety equipment"
+        ],
+        correct: 1
+      },
+      {
+        id: 5,
+        topic: "Hierarchy of controls",
+        q: "According to the hierarchy of controls in ISO 45001, which control measure is generally considered the most effective?",
+        options: [
+          "Personal protective equipment (PPE)",
+          "Administrative controls and training",
+          "Elimination of the hazard",
+          "Engineering controls"
+        ],
+        correct: 2
+      },
+      {
+        id: 6,
+        topic: "Worker consultation",
+        q: "ISO 45001 places particular emphasis on worker consultation and participation. Which of the following is a key requirement?",
+        options: [
+          "Workers may only be consulted after a serious incident",
+          "The organization shall establish processes for consultation and participation of workers at all applicable levels and functions",
+          "Consultation is optional if the organization has a safety committee",
+          "Only managers need to be consulted on OH&S matters"
+        ],
+        correct: 1
+      },
+      {
+        id: 7,
+        topic: "Operational control",
+        q: "Operational planning and control in an integrated IMS typically includes:",
+        options: [
+          "Only document control procedures",
+          "Establishing criteria for processes and implementing control of the processes, including outsourced processes",
+          "Marketing and sales activities only",
+          "Annual financial audits"
+        ],
+        correct: 1
+      },
+      {
+        id: 8,
+        topic: "Compliance evaluation",
+        q: "When evaluating compliance with legal and other requirements, an organization should:",
+        options: [
+          "Rely solely on the certification body’s audit",
+          "Plan, implement and maintain processes to evaluate fulfilment of its compliance obligations and retain documented information of the results",
+          "Check legislation only once at system implementation",
+          "Delegate all compliance evaluation to external lawyers without internal review"
+        ],
+        correct: 1
+      },
+      {
+        id: 9,
+        topic: "Internal auditing",
+        q: "In an integrated management system audit, an auditor finds that a corrective action from a previous audit has not been effectively implemented. This is best classified as:",
+        options: [
+          "An observation only",
+          "A nonconformity related to the effectiveness of the corrective action process",
+          "A positive finding",
+          "Outside the scope of the audit"
+        ],
+        correct: 1
+      },
+      {
+        id: 10,
+        topic: "Nonconformity and corrective action",
+        q: "According to the Harmonized Structure (Clause 10), when a nonconformity occurs the organization shall:",
+        options: [
+          "Ignore minor nonconformities",
+          "React to the nonconformity, evaluate the need for action to eliminate the cause(s), implement any necessary action, review effectiveness, and make changes to the management system if necessary",
+          "Only update the risk register",
+          "Wait for the next management review before taking action"
+        ],
+        correct: 1
+      },
+      {
+        id: 11,
+        topic: "Certification and accreditation",
+        q: "Accreditation of a certification body is typically performed by:",
+        options: [
+          "The organization being certified",
+          "A national or international accreditation body (e.g., operating under IAF MLA)",
+          "The ISO Central Secretariat directly",
+          "Any consulting firm"
+        ],
+        correct: 1
+      },
+      {
+        id: 12,
+        topic: "Clause interpretation",
+        q: "In ISO 9001:2015, the requirement to determine and provide the resources needed for the quality management system is primarily addressed in:",
+        options: [
+          "Clause 4 – Context of the organization",
+          "Clause 7 – Support",
+          "Clause 8 – Operation",
+          "Clause 10 – Improvement"
+        ],
+        correct: 1
+      },
+      {
+        id: 13,
+        topic: "Practical IMS scenarios",
+        q: "An organization operates under an integrated QMS, EMS and OH&SMS. A process change introduces a new chemical. What should be done as a priority from an IMS perspective?",
+        options: [
+          "Update only the quality procedure for the process",
+          "Assess quality impacts, environmental aspects/impacts, and OH&S hazards/risks, then update relevant controls, documented information and communication as needed",
+          "Wait until the next external audit",
+          "Only inform the purchasing department"
+        ],
+        correct: 1
+      },
+      {
+        id: 14,
+        topic: "Risk and opportunity",
+        q: "Actions to address risks and opportunities shall be:",
+        options: [
+          "Documented only if the risk is high",
+          "Proportionate to the potential impact on the conformity of products/services and on the enhancement of customer satisfaction (and similarly for environmental and OH&S intended outcomes)",
+          "The same for every risk regardless of significance",
+          "Approved solely by the certification body"
+        ],
+        correct: 1
+      },
+      {
+        id: 15,
+        topic: "Environmental aspects",
+        q: "When determining environmental aspects, an organization shall consider:",
+        options: [
+          "Only activities under its direct operational control",
+          "A life-cycle perspective where practicable, including activities, products and services it can control or influence",
+          "Only aspects that are regulated",
+          "Only aspects identified by external consultants"
+        ],
+        correct: 1
+      },
+      {
+        id: 16,
+        topic: "Hierarchy of controls",
+        q: "After elimination and substitution, the next preferred approach in the hierarchy of controls is generally:",
+        options: [
+          "Personal protective equipment",
+          "Engineering controls",
+          "Administrative controls only",
+          "Increased supervision without other measures"
+        ],
+        correct: 1
+      },
+      {
+        id: 17,
+        topic: "Worker consultation",
+        q: "Non-managerial workers shall be consulted on, among other things:",
+        options: [
+          "Only the design of the canteen menu",
+          "Determining the needs and expectations of interested parties relevant to the OH&S management system, and determining risks and opportunities",
+          "Financial statements of the organization",
+          "Marketing strategies"
+        ],
+        correct: 1
+      },
+      {
+        id: 18,
+        topic: "Internal auditing",
+        q: "An integrated internal audit programme should consider:",
+        options: [
+          "Only the quality management system",
+          "The importance of the processes concerned, changes affecting the organization, and the results of previous audits, covering all relevant management system standards in scope",
+          "Auditing only when a customer complaint is received",
+          "External audits exclusively"
+        ],
+        correct: 1
+      },
+      {
+        id: 19,
+        topic: "Nonconformity and corrective action",
+        q: "Corrective action is taken to:",
+        options: [
+          "Prevent a potential nonconformity from occurring (this is preventive action)",
+          "Eliminate the cause(s) of a detected nonconformity and prevent recurrence",
+          "Improve customer satisfaction scores only",
+          "Update the quality policy"
+        ],
+        correct: 1
+      },
+      {
+        id: 20,
+        topic: "Practical IMS scenarios",
+        q: "During a management review of an integrated IMS, top management should consider, among other inputs:",
+        options: [
+          "Only financial performance data",
+          "Status of actions from previous reviews, changes in external/internal issues, performance information (including trends in nonconformities, monitoring results, audit results, fulfilment of objectives), adequacy of resources, and opportunities for improvement",
+          "Only the results of the last certification audit",
+          "Employee personal performance appraisals exclusively"
+        ],
+        correct: 1
+      }
+    ];
+
+    let answers = {};
+    let timeLeft = TOTAL_TIME;
+    let timerInterval = null;
+    let participantName = "";
+    let participantOrg = "";
+    let examStartTime = null;
+
+    function startExam() {
+      const name = document.getElementById("participant-name").value.trim();
+      const org = document.getElementById("participant-org").value.trim();
+      if (!name || !org) {
+        alert("Please enter both your full name and organization.");
+        return;
+      }
+      participantName = name;
+      participantOrg = org;
+      examStartTime = new Date();
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("exam-screen").classList.remove("hidden");
+      renderQuestions();
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+      QUESTIONS.forEach((q) => {
+        const div = document.createElement("div");
+        div.className = "question-card";
+        div.id = "q-" + q.id;
+        let optsHtml = "";
+        q.options.forEach((opt, oi) => {
+          optsHtml += `
+            <label>
+              <input type="radio" name="q${q.id}" value="${oi}" onchange="selectAnswer(${q.id}, ${oi}, this)" />
+              <span>${String.fromCharCode(65 + oi)}. ${opt}</span>
+            </label>`;
+        });
+        div.innerHTML = `
+          <span class="q-num">Q${q.id}</span>
+          <div class="q-text">${q.q}</div>
+          <div class="options">${optsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+      updateProgress();
+    }
+
+    function selectAnswer(qid, oi, el) {
+      answers[qid] = oi;
+      const labels = el.closest(".options").querySelectorAll("label");
+      labels.forEach(l => l.classList.remove("selected"));
+      el.closest("label").classList.add("selected");
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(answers).length;
+      document.getElementById("q-progress").textContent = answered;
+      document.getElementById("progress-fill").style.width = (answered / 20 * 100) + "%";
+    }
+
+    function startTimer() {
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      const el = document.getElementById("timer-display");
+      el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      el.classList.remove("warning", "danger");
+      if (timeLeft <= 60) el.classList.add("danger");
+      else if (timeLeft <= 180) el.classList.add("warning");
+    }
+
+    function submitExam(auto) {
+      if (!auto) {
+        const unanswered = 20 - Object.keys(answers).length;
+        if (unanswered > 0) {
+          if (!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+        } else {
+          if (!confirm("Submit your examination?")) return;
+        }
+      }
+      clearInterval(timerInterval);
+      showResults(auto);
+    }
+
+    function showResults(autoSubmitted) {
+      document.getElementById("exam-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      let score = 0;
+      const review = [];
+      const topicStats = {};
+
+      QUESTIONS.forEach(q => {
+        const userAns = answers[q.id];
+        const isCorrect = userAns === q.correct;
+        if (isCorrect) score++;
+        if (!topicStats[q.topic]) topicStats[q.topic] = { correct: 0, total: 0 };
+        topicStats[q.topic].total++;
+        if (isCorrect) topicStats[q.topic].correct++;
+        review.push({
+          id: q.id,
+          q: q.q,
+          topic: q.topic,
+          userAns: userAns !== undefined ? q.options[userAns] : "Not answered",
+          correctAns: q.options[q.correct],
+          isCorrect
+        });
+      });
+
+      const pct = Math.round((score / 20) * 100);
+      const passed = score >= 14; // 70% for advanced
+      const endTime = new Date();
+      const durationSec = Math.round((endTime - examStartTime) / 1000);
+      const durMin = Math.floor(durationSec / 60);
+      const durSec = durationSec % 60;
+
+      let topicRows = "";
+      Object.keys(topicStats).sort().forEach(t => {
+        const s = topicStats[t];
+        const tp = Math.round((s.correct / s.total) * 100);
+        topicRows += `<tr><td>${t}</td><td>${s.correct} / ${s.total}</td><td>${tp}%</td></tr>`;
+      });
+
+      let reviewHtml = "";
+      review.forEach(r => {
+        reviewHtml += `
+          <div class="review-item ${r.isCorrect ? "correct" : "incorrect"}">
+            <div class="q-label">Q${r.id}. ${r.q}
+              <span class="badge ${r.isCorrect ? "badge-ok" : "badge-no"}">${r.isCorrect ? "Correct" : "Incorrect"}</span>
+            </div>
+            <div class="ans"><strong>Your answer:</strong> ${r.userAns}</div>
+            ${!r.isCorrect ? `<div class="ans"><strong>Correct answer:</strong> ${r.correctAns}</div>` : ""}
+            <div class="ans" style="color:var(--muted);font-size:0.85rem">Topic: ${r.topic}</div>
+          </div>`;
+      });
+
+      const html = `
+        <div class="result-header ${passed ? "pass" : "fail"}">
+          <div class="score-big">${score} / 20</div>
+          <div class="score-label">${pct}% · ${passed ? "PASS" : "NEEDS IMPROVEMENT"} ${autoSubmitted ? "(Time expired – auto submitted)" : ""}</div>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item"><div class="label">Participant</div><div class="value">${escapeHtml(participantName)}</div></div>
+          <div class="meta-item"><div class="label">Organization</div><div class="value">${escapeHtml(participantOrg)}</div></div>
+          <div class="meta-item"><div class="label">Date</div><div class="value">${endTime.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</div></div>
+          <div class="meta-item"><div class="label">Time taken</div><div class="value">${durMin}m ${durSec}s</div></div>
+        </div>
+        <div class="section-title">Topic-wise Performance</div>
+        <table class="topic-table">
+          <thead><tr><th>Topic</th><th>Score</th><th>%</th></tr></thead>
+          <tbody>${topicRows}</tbody>
+        </table>
+        <div class="section-title">Question-wise Analysis</div>
+        ${reviewHtml}
+      `;
+      document.getElementById("result-content").innerHTML = html;
+
+      // Send result to your Google Sheet (if endpoint is configured)
+      sendResultToSheet({
+        exam: "IMS Advanced Knowledge Assessment",
+        name: participantName,
+        organization: participantOrg,
+        score: score,
+        total: 20,
+        percentage: pct,
+        passed: passed,
+        autoSubmitted: autoSubmitted,
+        durationSeconds: durationSec,
+        answers: review.map(r => ({
+          q: r.id,
+          topic: r.topic,
+          correct: r.isCorrect,
+          userAnswer: r.userAns,
+          correctAnswer: r.correctAns
+        })),
+        submittedAt: endTime.toISOString()
+      });
+}
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+        doc.setTextColor(100);
+        doc.text(`Topic: ${r.topic}`, 18, y); y += 7;
+        doc.setTextColor(0);
+      });
+
+      doc.save(`IMS_Advanced_Result_${participantName.replace(/\s+/g, "_")}.pdf`);
+    }
+
+    function sendResultToSheet(data) {
+      if (!RESULT_ENDPOINT || RESULT_ENDPOINT.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
+        console.log("Result endpoint not configured – result only shown locally.");
+        return;
+      }
+      // Show a small status
+      const status = document.createElement("p");
+      status.id = "submit-status";
+      status.className = "no-print";
+      status.style.cssText = "text-align:center;margin-top:16px;font-size:0.9rem;color:var(--muted);";
+      status.textContent = "Sending result to trainer…";
+      const actions = document.querySelector("#result-screen .actions");
+      if (actions) actions.parentNode.insertBefore(status, actions.nextSibling);
+
+      fetch(RESULT_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",          // Apps Script web apps work best with no-cors for simple POST
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(data)
+      }).then(() => {
+        status.textContent = "Result sent to trainer successfully.";
+        status.style.color = "var(--accent)";
+      }).catch(err => {
+        status.textContent = "Could not send result (check your connection). Local result is still available.";
+        status.style.color = "var(--danger)";
+        console.error(err);
+      });
+    }
+
+  </script>
+</body>
+</html>
